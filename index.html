@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Redefinir Senha</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #68B684;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      width: 100%;
+      max-width: 420px;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    }
+
+    .icon {
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 25px;
+      background: #68B684;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 42px;
+      font-weight: bold;
+    }
+
+    h1 {
+      color: #68B684;
+      margin-bottom: 15px;
+      font-size: 28px;
+    }
+
+    p {
+      color: #555;
+      margin-bottom: 25px;
+      line-height: 1.6;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: #68B684;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: .3s;
+    }
+
+    button:hover {
+      opacity: .9;
+    }
+
+    .success {
+      color: #68B684;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+
+    .error {
+      color: #d32f2f;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="icon">🔒</div>
+
+  <h1>Nova Senha</h1>
+
+  <p>
+    Digite sua nova senha para concluir a recuperação da conta.
+  </p>
+
+  <input
+    type="password"
+    id="password"
+    placeholder="Nova senha"
+  >
+
+  <input
+    type="password"
+    id="confirmPassword"
+    placeholder="Confirmar senha"
+  >
+
+  <button onclick="resetPassword()">
+    Alterar Senha
+  </button>
+
+  <div id="message"></div>
+
+</div>
+
+<script>
+
+const SUPABASE_URL =
+  "https://kaenpcrufhqbozxkrsrq.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImthZW5wY3J1ZmhxYm96eGtyc3JxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyNTkyNDQsImV4cCI6MjA5MTgzNTI0NH0.jGIEscgFnuCKQS_tNEJPpmwyDP0vOmd-2Ql8XgiIp0Q";
+
+const supabase =
+  window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+
+const params =
+  new URLSearchParams(window.location.search);
+
+const recoveryUrl =
+  params.get("recovery_url");
+
+if (recoveryUrl) {
+
+  const decodedUrl =
+    decodeURIComponent(recoveryUrl);
+
+  window.history.replaceState(
+    {},
+    "",
+    decodedUrl
+  );
+}
+
+async function resetPassword() {
+
+  const password =
+    document.getElementById("password").value;
+
+  const confirmPassword =
+    document.getElementById("confirmPassword").value;
+
+  const message =
+    document.getElementById("message");
+
+  if (password.length < 6) {
+
+    message.className = "error";
+    message.innerHTML =
+      "A senha deve possuir pelo menos 6 caracteres.";
+
+    return;
+  }
+
+  if (password !== confirmPassword) {
+
+    message.className = "error";
+    message.innerHTML =
+      "As senhas não coincidem.";
+
+    return;
+  }
+
+  const { error } =
+    await supabase.auth.updateUser({
+      password: password
+    });
+
+  if (error) {
+
+    message.className = "error";
+    message.innerHTML = error.message;
+
+    return;
+  }
+
+  message.className = "success";
+  message.innerHTML =
+    "Senha alterada com sucesso! Você já pode voltar ao aplicativo.";
+}
+
+</script>
+
+</body>
+</html>
